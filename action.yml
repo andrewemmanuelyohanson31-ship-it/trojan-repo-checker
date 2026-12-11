@@ -1,0 +1,25 @@
+name: Trojan Check
+description: Scan the checked-out repo for malware, hidden AI instructions, malicious/vulnerable dependencies and leaked secrets
+inputs:
+  path:
+    description: Folder to scan (default the whole checked-out repo)
+    required: false
+    default: ${{ github.workspace }}
+  vt-api-key:
+    description: Free VirusTotal API key, enables the virus check of executables/archives (optional)
+    required: false
+    default: ''
+  fail-on:
+    description: Fail the run on "high" findings (default), "medium" and up, or "never"
+    required: false
+    default: high
+runs:
+  using: composite
+  steps:
+    - name: Scan for trojans and other red flags
+      shell: bash
+      env:
+        VT_API_KEY: ${{ inputs.vt-api-key }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SCAN_PATH: ${{ inputs.path }}
+      run: python3 "$GITHUB_ACTION_PATH/trojan_check.py" "$SCAN_PATH"
